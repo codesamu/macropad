@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MacroPad config</title>
+<style>
+  :root {
+    --bg: #14171c;
+    --panel: #1d222a;
+    --panel2: #262d37;
+    --line: #333c48;
+    --text: #e6edf3;
+    --dim: #8b98a8;
+    --accent: #38d17a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel);
+  }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; letter-spacing: .2px; }
+  #status { color: var(--dim); font-size: 13px; margin-left: auto; }
+  main {
+    display: grid; grid-template-columns: minmax(360px, 1fr) 340px;
+    gap: 20px; padding: 20px; align-items: start; max-width: 1180px; margin: 0 auto;
+  }
+  section, aside {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 16px;
+  }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .8px;
+       color: var(--dim); margin: 0 0 10px; font-weight: 600; }
+  aside h2:not(:first-child) { margin-top: 22px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .tab {
+    border: 1px solid var(--line); background: var(--panel2); color: var(--text);
+    padding: 7px 12px; border-radius: 999px; cursor: pointer; font-size: 13px;
+  }
+  .tab.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .tab .dot { color: var(--accent); margin-left: 6px; font-size: 11px; }
+  .tab.add { color: var(--dim); }
+  .tab.add:disabled { opacity: .35; cursor: not-allowed; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .key {
+    aspect-ratio: 16 / 9; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 3px;
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 8px;
+    color: var(--text); font-size: 13px; cursor: pointer; padding: 4px;
+    text-align: center; overflow: hidden;
+  }
+  .key small { color: var(--dim); font-size: 10px; letter-spacing: .5px; }
+  .key.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .knob { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .knob button {
+    display: flex; flex-direction: column; gap: 3px; align-items: center;
+    background: var(--panel2); border: 1px solid var(--line); color: var(--text);
+    border-radius: 8px; padding: 10px 6px; cursor: pointer; font-size: 13px;
+  }
+  .knob button small { color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: .6px; }
+  .knob button.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  select, input[type=text] {
+    width: 100%; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 7px; padding: 9px 10px; font-size: 14px;
+  }
+  .mods { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 12px 0; }
+  .mods label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--dim); }
+  .mods input { accent-color: var(--accent); }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--dim); margin-bottom: 6px; }
+  .field label.check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); }
+  .field label.check input { accent-color: var(--accent); }
+  .row { display: flex; gap: 8px; }
+  button.action {
+    flex: 1; background: var(--panel2); border: 1px solid var(--line); color: var(--text);
+    border-radius: 7px; padding: 9px 12px; cursor: pointer; font-size: 13px;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #08130c; font-weight: 600; }
+  button.danger { color: #ff8a8a; border-color: #4a2a2a; }
+  .hint { font-size: 12px; color: var(--dim); margin-top: 10px; line-height: 1.5; }
+  .hint code { color: var(--text); }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>MacroPad</h1>
+  <span id="status">loading…</span>
+  <button class="action primary" id="save" style="max-width:160px">Save to pad</button>
+</header>
+
+<main>
+  <section>
+    <h2>Layers</h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="grid"></div>
+
+    <h2 style="margin-top:20px">Encoder</h2>
+    <div class="knob" id="knob"></div>
+  </section>
+
+  <aside>
+    <h2 id="editorTitle">Key</h2>
+    <div class="field">
+      <label for="action">Action</label>
+      <select id="action"></select>
+    </div>
+    <div class="mods" id="mods"></div>
+    <div class="row" style="margin-bottom:20px">
+      <button class="action" id="clearKey">Clear</button>
+    </div>
+
+    <h2>Device</h2>
+    <div class="field">
+      <label for="deviceName">Bluetooth name</label>
+      <input type="text" id="deviceName">
+    </div>
+    <div class="field">
+      <label for="brightness">Display brightness</label>
+      <input type="range" id="brightness" min="10" max="255" style="width:100%">
+    </div>
+    <div class="field">
+      <label class="check" for="btEnabled">
+        <input type="checkbox" id="btEnabled"> Bluetooth HID keyboard
+      </label>
+      <p class="hint" style="margin-top:6px">Off by default. Needs a pad reboot to apply.</p>
+    </div>
+    <div class="row">
+      <button class="action danger" id="reset">Factory reset</button>
+    </div>
+    <p class="hint">
+      Edit the pad from this page, then <strong>Save to pad</strong>. Changes apply live;
+      the display repaints immediately.<br>
+      Pad address: <code id="ip">…</code> · The Bluetooth name and the Bluetooth on/off switch
+      take effect after a reboot.
+    </p>
+  </aside>
+</main>
+
+<script>
+const MOD_BITS = [
+  [1, 'Ctrl'], [2, 'Shift'], [4, 'Alt'], [8, 'GUI'],
+  [16, 'R-Ctrl'], [32, 'R-Shift'], [64, 'R-Alt'], [128, 'R-GUI'],
+];
+
+let cfg = null;
+let codes = [];
+let state = { layer: 0, ble: false };
+let sel = { layer: 0, target: 'key', index: 0 };
+
+const $ = (id) => document.getElementById(id);
+const isMedia = (k) => k >= 0x1000 && k < 0x2000;
+const isLayer = (k) => k >= 0x2000;
+
+function codeName(code) {
+  const hit = codes.find((c) => c.k === code);
+  return hit ? hit.n : '?';
+}
+
+function slotLabel(slot) {
+  if (!slot || !slot.k) return '—';
+  if (isMedia(slot.k) || isLayer(slot.k)) return codeName(slot.k);
+  const prefix = MOD_BITS.filter(([bit]) => slot.m & bit).map(([, n]) => n).join('+');
+  return prefix ? prefix + '+' + codeName(slot.k) : codeName(slot.k);
+}
+
+function targetSlot() {
+  const layer = cfg.layers[sel.layer];
+  return sel.target === 'key' ? layer.keys[sel.index] : layer.knob[sel.target];
+}
+
+function setTargetSlot(slot) {
+  const layer = cfg.layers[sel.layer];
+  if (sel.target === 'key') layer.keys[sel.index] = slot;
+  else layer.knob[sel.target] = slot;
+  render();
+}
+
+async function load() {
+  try {
+    const [c, k] = await Promise.all([
+      fetch('/api/config').then((r) => r.json()),
+      fetch('/api/keycodes').then((r) => r.json()),
+    ]);
+    cfg = c;
+    codes = k;
+    if (sel.layer >= cfg.layers.length) sel.layer = 0;
+    render();
+    setStatus('connected to pad');
+  } catch (e) {
+    setStatus('cannot reach the pad');
+  }
+}
+
+function setStatus(text) { $('status').textContent = text; }
+
+function render() {
+  if (!cfg) return;
+  renderTabs();
+  renderGrid();
+  renderKnob();
+  renderEditor();
+  renderDevice();
+}
+
+function renderTabs() {
+  const tabs = $('tabs');
+  tabs.innerHTML = '';
+
+  cfg.layers.forEach((layer, i) => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (i === sel.layer ? ' active' : '');
+    b.textContent = layer.name;
+    if (i === state.layer) {
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.textContent = '●';
+      b.appendChild(dot);
+    }
+    b.onclick = () => {
+      sel.layer = i;
+      sel.target = 'key';
+      sel.index = 0;
+      render();
+      fetch('/api/layer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ index: i }),
+      }).catch(() => {});
+    };
+    tabs.appendChild(b);
+  });
+
+  const add = document.createElement('button');
+  add.className = 'tab add';
+  add.textContent = '+ layer';
+  add.disabled = cfg.layers.length >= 6;
+  add.onclick = () => {
+    cfg.layers.push({
+      name: 'Layer ' + (cfg.layers.length + 1),
+      keys: Array.from({ length: 12 }, () => ({ m: 0, k: 0 })),
+      knob: { cw: { m: 0, k: 0x1000 | 0xE9 }, ccw: { m: 0, k: 0x1000 | 0xEA }, press: { m: 0, k: 0x1000 | 0xE2 } },
+    });
+    sel.layer = cfg.layers.length - 1;
+    sel.target = 'key';
+    sel.index = 0;
+    render();
+  };
+  tabs.appendChild(add);
+
+  if (cfg.layers.length > 1) {
+    const rm = document.createElement('button');
+    rm.className = 'tab add';
+    rm.textContent = '− layer';
+    rm.onclick = () => {
+      if (!confirm('Delete layer "' + cfg.layers[sel.layer].name + '"?')) return;
+      cfg.layers.splice(sel.layer, 1);
+      sel.layer = Math.max(0, sel.layer - 1);
+      sel.target = 'key';
+      sel.index = 0;
+      render();
+    };
+    tabs.appendChild(rm);
+  }
+}
+
+function renderGrid() {
+  const grid = $('grid');
+  grid.innerHTML = '';
+  const layer = cfg.layers[sel.layer];
+
+  layer.keys.forEach((slot, i) => {
+    const b = document.createElement('button');
+    b.className = 'key' + (sel.target === 'key' && sel.index === i ? ' selected' : '');
+    const name = document.createElement('span');
+    name.textContent = slotLabel(slot);
+    const pos = document.createElement('small');
+    pos.textContent = 'R' + (Math.floor(i / 4) + 1) + 'C' + ((i % 4) + 1);
+    b.append(name, pos);
+    b.onclick = () => {
+      sel.target = 'key';
+      sel.index = i;
+      render();
+    };
+    grid.appendChild(b);
+  });
+}
+
+function renderKnob() {
+  const knob = $('knob');
+  knob.innerHTML = '';
+  const layer = cfg.layers[sel.layer];
+  const entries = [
+    ['cw', 'Turn ↻'],
+    ['ccw', 'Turn ↺'],
+    ['press', 'Click'],
+  ];
+
+  for (const [key, caption] of entries) {
+    const b = document.createElement('button');
+    b.className = sel.target === key ? 'selected' : '';
+    const cap = document.createElement('small');
+    cap.textContent = caption;
+    const val = document.createElement('span');
+    val.textContent = slotLabel(layer.knob[key]);
+    b.append(cap, val);
+    b.onclick = () => {
+      sel.target = key;
+      render();
+    };
+    knob.appendChild(b);
+  }
+}
+
+function renderEditor() {
+  const slot = targetSlot() || { m: 0, k: 0 };
+  $('editorTitle').textContent =
+    sel.target === 'key'
+      ? 'Key R' + (Math.floor(sel.index / 4) + 1) + 'C' + ((sel.index % 4) + 1)
+      : 'Encoder ' + { cw: 'clockwise', ccw: 'counter-clockwise', press: 'click' }[sel.target];
+
+  fillActions($('action'), slot.k);
+
+  const mods = $('mods');
+  mods.innerHTML = '';
+  const keyboardAction = slot.k >= 0x04 && slot.k < 0x1000;
+  for (const [bit, name] of MOD_BITS) {
+    const label = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = (slot.m & bit) !== 0;
+    cb.disabled = !keyboardAction;
+    cb.onchange = () => {
+      const next = Object.assign({}, targetSlot());
+      next.m = cb.checked ? (next.m | bit) : (next.m & ~bit);
+      setTargetSlot(next);
+    };
+    label.append(cb, document.createTextNode(name));
+    mods.appendChild(label);
+  }
+}
+
+function fillActions(select, currentCode) {
+  const groups = [
+    ['Nothing', codes.filter((c) => c.k === 0)],
+    ['Layers', codes.filter((c) => isLayer(c.k))],
+    ['Keyboard', codes.filter((c) => c.k >= 4 && c.k < 0x1000)],
+    ['Media', codes.filter((c) => isMedia(c.k))],
+  ];
+
+  select.innerHTML = '';
+  for (const [title, items] of groups) {
+    if (!items.length) continue;
+    const og = document.createElement('optgroup');
+    og.label = title;
+    for (const item of items) {
+      const o = document.createElement('option');
+      o.value = item.k;
+      o.textContent = item.n;
+      if (item.k === currentCode) o.selected = true;
+      og.appendChild(o);
+    }
+    select.appendChild(og);
+  }
+
+  select.onchange = () => {
+    const code = Number(select.value);
+    const next = Object.assign({}, targetSlot());
+    next.k = code;
+    if (isMedia(code) || isLayer(code)) next.m = 0;  // mods only apply to keys
+    setTargetSlot(next);
+  };
+}
+
+function renderDevice() {
+  $('deviceName').value = cfg.name || '';
+  $('deviceName').oninput = (e) => { cfg.name = e.target.value; };
+  $('brightness').value = cfg.brightness || 255;
+  $('brightness').oninput = (e) => { cfg.brightness = Number(e.target.value); };
+  $('btEnabled').checked = !!cfg.bt;
+  $('btEnabled').onchange = (e) => { cfg.bt = e.target.checked; };
+}
+
+$('clearKey').onclick = () => setTargetSlot({ m: 0, k: 0 });
+
+$('save').onclick = async () => {
+  setStatus('saving…');
+  try {
+    const res = await fetch('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(cfg),
+    });
+    setStatus(res.ok ? 'saved to the pad' : 'pad rejected the config');
+    if (res.ok) await load();
+  } catch (e) {
+    setStatus('save failed');
+  }
+};
+
+$('reset').onclick = async () => {
+  if (!confirm('Restore the factory keymap?')) return;
+  await fetch('/api/reset', { method: 'POST' });
+  await load();
+  setStatus('factory layout restored');
+};
+
+async function pollState() {
+  try {
+    const s = await fetch('/api/state').then((r) => r.json());
+    state = s;
+    $('ip').textContent = s.ip || '192.168.4.1';
+    renderTabs();
+  } catch (e) { /* pad busy or rebooting */ }
+}
+
+load();
+setInterval(pollState, 2000);
+</script>
+</body>
+</html>
