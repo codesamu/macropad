@@ -1,5 +1,12 @@
 # MacroPad — board & schematic notes
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-3DA639?style=flat-square&logo=opensourceinitiative&logoColor=white)](LICENSE)
+[![KiCad 10](https://img.shields.io/badge/board-KiCad%2010-0F7AC0?style=flat-square)](macropad.kicad_pro)
+[![Layout](https://img.shields.io/badge/layout-3%C3%974%20%2B%20encoder-555555?style=flat-square)](macropad.kicad_pcb)
+[![Board](https://img.shields.io/badge/board-100%20%C3%97%2060%20mm-555555?style=flat-square)](macropad.kicad_pcb)
+[![MCU](https://img.shields.io/badge/MCU-ESP32--C6-E7352C?style=flat-square&logo=espressif&logoColor=white)](firmware/)
+[![Build](https://img.shields.io/badge/build-PlatformIO-FF7F00?style=flat-square&logo=platformio&logoColor=white)](firmware/platformio.ini)
+
 3×4 Kailh Choc macropad with an EC11 rotary encoder, driven by a **Waveshare ESP32-C6-LCD-1.47**
 module that sits on two 1×9 headers (2.54 mm pitch, headers are not on the BOM — the board only
 has the pad field). The module does the USB, the display, the regulator and the MCU; this board
@@ -107,6 +114,10 @@ pins, IO9 is the BOOT button — all strapping/USB pins better left alone.
    electrically floating but plated; solder them, they take the knob's torque.
 5. **3V3** comes from the module's own regulator and only powers the encoder pull-ups — there is
    nothing else to enable, and nothing on this board draws from 5 V.
+6. **The USB-C cable carries power and the console, not keystrokes.** The C6 has no USB-OTG
+   peripheral, only a fixed-function USB Serial/JTAG controller, so it physically cannot
+   enumerate as a USB keyboard and the pad types over BLE. Cable it for power, pair once over
+   BLE. Details in `firmware/README.md` → "Wired use: the USB-C cable is power, not HID".
 
 Skeleton constants:
 

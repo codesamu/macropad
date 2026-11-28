@@ -171,11 +171,43 @@ the radio is never initialised.
 When enabled the device advertises as BLE HID keyboard `MacroPad` (name
 configurable). Pair it from the host's Bluetooth settings — no PIN. The header
 shows `BT advertising` until a host connects, then `BT HID connected`. On Linux,
-BlueZ sometimes needs a moment before the HID service enumerates. Because the C6
-has no USB-OTG, USB HID is not an option; BLE is the only path.
+BlueZ sometimes needs a moment before the HID service enumerates.
 
 If a key is held while the connection drops, the firmware clears all held keys
 on disconnect, so nothing comes back stuck after reconnecting.
+
+The flag lives in `/config.json`, so it survives a reboot — but `pio run -t
+uploadfs` erases LittleFS, and the box has to be ticked again afterwards.
+
+### Wired use: the USB-C cable is power, not HID
+
+Plugging the pad into the computer gives it **5 V and the serial console, and
+nothing else**. Keystrokes still go over BLE. That is a hardware limit, not a
+missing feature: the ESP32-C6 has no USB-OTG peripheral, only a *USB
+Serial/JTAG* controller, which is a fixed-function device built in silicon — it
+enumerates as a CDC serial port and a JTAG adapter and cannot be reconfigured
+into any other USB class ([Espressif's USB Serial/JTAG console
+docs](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c6/api-guides/usb-serial-jtag-console.html)
+state it explicitly). TinyUSB, which is what backs `USBHIDKeyboard` on
+Arduino-ESP32, is only built for the chips that have an OTG peripheral
+(S2/S3/P4) for the same reason.
+
+So the intended setup is: pad permanently on the cable for power, paired once
+over BLE — the host reconnects by itself on every boot, no re-pairing. Two
+consequences worth knowing:
+
+- A charge-only USB-C cable is fine, because only 5 V is needed. You lose the
+  console (and the ability to flash), nothing else.
+- Switching Bluetooth off on the host leaves the pad with no way to type. There
+  is no fallback to switch to.
+
+If a true wired keyboard ever becomes a requirement, the fix is one more chip in
+between: an RP2040 board (Pico, XIAO RP2040, ~US$4) wired to two pins this board
+leaves free — IO4 and IO5 — presenting itself as a USB HID keyboard, with the C6
+telling it what to type over that link. No restructuring is needed to allow
+that later: every keystroke and every knob action already funnels through
+`hid::press()`, `hid::release()` and `hid::pulse()` in `src/hid.cpp`, so a second
+backend is a new file plus a call site, not a rewrite.
 
 ## Troubleshooting
 
@@ -216,7 +248,21 @@ PLATFORMIO_BUILD_FLAGS="-DARDUINO_USB_CDC_ON_BOOT=1 -DARDUINO_USB_MODE=1 -DCORE_
 It prints `display self-test start` / `done` and continues into the normal UI.
 Off by default.
 
-**Still unverified** (needs the PCB): the 3×4 matrix, the encoder direction and
-clicks, and pairing with a host. Expected on-screen result at boot: a green
-`KiCad PCB` header with `BT off` under it, twelve labelled keys in a 4-wide by
-3-tall grid, and a `VOL 50%` bar along the bottom edge.
+**Confirmed since, on the bare module** (no PCB yet):
+
+- **BLE pairing and typing** — tick Bluetooth in the GUI, reboot, pair, and the
+  keys type real characters into the host.
+- **Layer switching and repaint** — jumpering row 3 (`IO20`) to col 3 / col 4
+  (`IO2` / `IO3`) lights the matching cells and cycles the layer name and accent
+  colour, then returns on release.
+- **The grid order, as far as two keys reach it** — row 3 (`IO20`) jumpered to col 3
+  (`IO2`) and col 4 (`IO3`) lights the two cells the keymap predicts, so that row and
+  those two columns are wired as `include/board_pins.h` says.
+
+**Still unverified** (needs the PCB): the remaining twelve matrix positions —
+only row 3 was exercised, through the two layer keys, so rows 1–2 and columns 1–2
+have not been scanned yet — plus the encoder's direction and clicks, and how the
+real switches bounce. Expected on-screen result at boot: a green `KiCad PCB`
+header with `BT off` under it (`BT advertising` once BLE is enabled), twelve
+labelled keys in a 4-wide by 3-tall grid, and a `VOL 50%` bar along the bottom
+edge.
