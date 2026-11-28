@@ -160,3 +160,8 @@ kicad-cli pcb export gerbers -o gerber/ macropad.kicad_pcb
 kicad-cli pcb export drill   -o gerber/ --format excellon --excellon-separate-th macropad.kicad_pcb
 kicad-cli pcb export pos     -o macropad-pos.csv --format csv --units mm macropad.kicad_pcb
 ```
+
+## License
+
+MIT - see [LICENSE](LICENSE). One license covers the lot: the KiCad board and
+schematic files, the manufacturing outputs and the firmware.
