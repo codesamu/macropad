@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "solidcraft-modeling": {
+      "source": "tangency-labs/solidcraft",
+      "commit": "02ed94d8ef7d57ab24974ccdd7ceab77fd3758b9",
+      "sourceType": "github",
+      "skillPath": "skills/solidcraft-modeling/SKILL.md",
+      "computedHash": "232559224aa8601bbdcbbcfb15f29ca213bd671972463d20d60926a6d7276077"
+    }
+  }
+}

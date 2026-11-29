@@ -30,6 +30,8 @@ State at last edit: schematic ERC-clean, PCB fully routed (0 unconnected), 33 fo
 | `gerber/` | 9 Gerbers + `.gbrjob` + PTH/NPTH Excellon |
 | `firmware/` | ESP32-C6 firmware: BLE HID keyboard, layer display, web config GUI — see `firmware/README.md` |
 | `macropad-3d-top.png`, `macropad-3d-bottom.png` | renders |
+| `case.sc` | SolidCraft low-profile open tray for the PCB — notes in `case.md` |
+| `case-ref/` | PCB STEP reference and case previews (`case-iso.png`, `case-top.png`, `case-port.png`) |
 | `../libs/` | the three custom libraries used (below) |
 
 Libraries (installed globally, nicknames must stay as written in the symbols):
