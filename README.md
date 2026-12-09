@@ -31,7 +31,10 @@ State at last edit: schematic ERC-clean, PCB fully routed (0 unconnected), 33 fo
 | `firmware/` | ESP32-C6 firmware: BLE HID keyboard, layer display, web config GUI — see `firmware/README.md` |
 | `macropad-3d-top.png`, `macropad-3d-bottom.png` | renders |
 | `case.sc` | SolidCraft low-profile open tray for the PCB — notes in `case.md` |
-| `case-ref/` | PCB STEP reference and case previews (`case-iso.png`, `case-top.png`, `case-port.png`) |
+| `case.stl`, `case.3mf`, `case.step` | its exported meshes (STL / 3MF for printing, STEP for CAD) |
+| `holder.sc` | SolidCraft clamp-on holder: printed M16 screw clamp, slim flush arm, and a cradle that holds the case at 45° (keys up, facing you) — notes in `holder.md` |
+| `holder.stl`, `holder.3mf` | its exported meshes (holder + screw); previews in `holder-iso.png`, `holder-side.png` |
+| `case-ref/` | early case previews (`case-iso.png`, `case-top.png`) |
 | `../libs/` | the three custom libraries used (below) |
 
 Libraries (installed globally, nicknames must stay as written in the symbols):
