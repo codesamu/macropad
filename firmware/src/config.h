@@ -13,6 +13,7 @@
 struct KeySlot {
   uint8_t mod = 0;          // HID modifier bits, see MOD_*
   uint16_t code = KEY_NONE; // action code, see hid_keys.h
+  char label[16] = "";      // optional display text; empty = derive from the key
 };
 
 struct Layer {
@@ -28,7 +29,7 @@ struct Config {
   char apSsid[24] = "MacroPad";
   char apPass[20] = "macropad";
   uint8_t brightness = 255;
-  bool btEnabled = false;  // BLE HID is opt-in
+  bool btEnabled = true;   // BLE HID is on by default
   uint8_t layerCount = 3;
   Layer layers[MAX_LAYERS];
 };

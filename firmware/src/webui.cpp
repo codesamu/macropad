@@ -47,6 +47,20 @@ void handleRoot() {
   file.close();
 }
 
+// Heading and label fonts, self-hosted so the AP works without internet.
+void sendFont(const char *path) {
+  File file = LittleFS.open(path, "r");
+  if (!file) {
+    server.send(404, "text/plain", "font missing");
+    return;
+  }
+  server.streamFile(file, "font/woff2");
+  file.close();
+}
+
+void handleAkiraFont() { sendFont("/akira-expanded.woff2"); }
+void handleSwitzerFont() { sendFont("/switzer-latin.woff2"); }
+
 void handleConfigGet() { sendJson(200, config::asJson()); }
 
 void handleConfigPost() {
@@ -129,6 +143,8 @@ void webui::begin() {
   buildKeycodeJson();
 
   server.on("/", HTTP_GET, handleRoot);
+  server.on("/akira-expanded.woff2", HTTP_GET, handleAkiraFont);
+  server.on("/switzer-latin.woff2", HTTP_GET, handleSwitzerFont);
   server.on("/api/config", HTTP_GET, handleConfigGet);
   server.on("/api/config", HTTP_POST, handleConfigPost);
   server.on("/api/keycodes", HTTP_GET, handleKeycodes);

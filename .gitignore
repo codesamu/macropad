@@ -5,3 +5,6 @@
 .pio/
 .piovenv/
 .venv-holder/
+emulator/build/
+firmware/.venv/
+firmware/encoder_test.log

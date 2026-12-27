@@ -5,84 +5,135 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MacroPad config</title>
 <style>
+  @font-face {
+    font-family: 'Akira Expanded';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: local('Akira Expanded'), url('/akira-expanded.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Switzer';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: local('Switzer Variable'), local('Switzer'), url('/switzer-latin.woff2') format('woff2');
+  }
   :root {
-    --bg: #14171c;
-    --panel: #1d222a;
-    --panel2: #262d37;
-    --line: #333c48;
-    --text: #e6edf3;
-    --dim: #8b98a8;
-    --accent: #38d17a;
+    --black: #000;
+    --panel: #111;
+    --panel2: #1a1a1a;
+    --line: #fff;
+    --text: #fff;
+    --dim: #9a9a9a;
+    --accent: #fa0511;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    margin: 0; background: var(--black); color: var(--text);
+    font: 14px/1.45 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   }
   header {
     display: flex; align-items: center; gap: 14px;
-    padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel);
+    padding: 14px 20px; background: var(--line); color: var(--black);
+    border-bottom: 4px solid var(--accent);
   }
-  header h1 { font-size: 17px; margin: 0; font-weight: 600; letter-spacing: .2px; }
-  #status { color: var(--dim); font-size: 13px; margin-left: auto; }
+  header h1 {
+    font-family: 'Akira Expanded', 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 400; font-size: clamp(24px, 3.8vw, 38px); line-height: 1.05;
+    text-transform: uppercase; letter-spacing: .01em; margin: 0;
+    padding: 4px 0 2px 4px;
+  }
+  #status { color: #333; font-size: 12px; margin-left: auto; text-transform: uppercase; letter-spacing: .08em; }
   main {
     display: grid; grid-template-columns: minmax(360px, 1fr) 340px;
-    gap: 20px; padding: 20px; align-items: start; max-width: 1180px; margin: 0 auto;
+    gap: 28px; padding: 24px 20px 44px; align-items: start; max-width: 1180px; margin: 0 auto;
   }
   section, aside {
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: 10px; padding: 16px;
+    background: var(--panel); border: 3px solid var(--line);
+    border-radius: 0; padding: 18px; box-shadow: 8px 8px 0 var(--line);
   }
-  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .8px;
-       color: var(--dim); margin: 0 0 10px; font-weight: 600; }
-  aside h2:not(:first-child) { margin-top: 22px; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  h2 {
+    display: inline-block; margin: 0 0 14px; padding: 4px 8px;
+    background: var(--line); color: var(--black);
+    font-family: 'Akira Expanded', 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 400; font-size: 12px; line-height: 1.2;
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+  aside h2:not(:first-child) { margin-top: 24px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
   .tab {
-    border: 1px solid var(--line); background: var(--panel2); color: var(--text);
-    padding: 7px 12px; border-radius: 999px; cursor: pointer; font-size: 13px;
+    border: 2px solid var(--line); border-radius: 0;
+    background: var(--black); color: var(--text);
+    padding: 7px 12px; cursor: pointer; font: 700 12px/1.2 ui-monospace, monospace;
+    text-transform: uppercase;
   }
-  .tab.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-  .tab .dot { color: var(--accent); margin-left: 6px; font-size: 11px; }
+  .tab:hover { background: var(--line); color: var(--black); }
+  .tab.active { border-color: var(--accent); background: var(--accent); color: var(--black); }
+  .tab .dot { color: currentColor; margin-left: 6px; font-size: 10px; }
   .tab.add { color: var(--dim); }
   .tab.add:disabled { opacity: .35; cursor: not-allowed; }
   .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .key {
     aspect-ratio: 16 / 9; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 3px;
-    background: var(--panel2); border: 1px solid var(--line); border-radius: 8px;
-    color: var(--text); font-size: 13px; cursor: pointer; padding: 4px;
-    text-align: center; overflow: hidden;
+    background: var(--black); border: 2px solid var(--line); border-radius: 0;
+    color: var(--text); font: 600 13px/1.2 'Switzer', 'Helvetica Neue', Arial, sans-serif;
+    cursor: pointer; padding: 4px; text-align: center; overflow: hidden;
   }
-  .key small { color: var(--dim); font-size: 10px; letter-spacing: .5px; }
-  .key.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .key:hover { background: var(--line); color: var(--black); }
+  .key small { color: var(--dim); font-size: 9px; font-weight: 500; letter-spacing: .08em; }
+  .key:hover small { color: #444; }
+  .key .ico { width: 26px; height: 26px; display: block; }
+  .key .ico svg { width: 100%; height: 100%; display: block; }
+  .key.selected {
+    border-color: var(--accent); background: var(--accent); color: var(--black);
+    box-shadow: 4px 4px 0 var(--line);
+  }
+  .key.selected small { color: #2a0002; }
   .knob { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
   .knob button {
-    display: flex; flex-direction: column; gap: 3px; align-items: center;
-    background: var(--panel2); border: 1px solid var(--line); color: var(--text);
-    border-radius: 8px; padding: 10px 6px; cursor: pointer; font-size: 13px;
+    display: flex; flex-direction: column; gap: 4px; align-items: center;
+    background: var(--black); border: 2px solid var(--line); color: var(--text);
+    border-radius: 0; padding: 10px 6px; cursor: pointer;
+    font: 600 13px/1.2 'Switzer', 'Helvetica Neue', Arial, sans-serif;
   }
-  .knob button small { color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: .6px; }
-  .knob button.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .knob button:hover { background: var(--line); color: var(--black); }
+  .knob button small { color: var(--dim); font-size: 9px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; }
+  .knob button:hover small { color: #444; }
+  .knob button.selected {
+    border-color: var(--accent); background: var(--accent); color: var(--black);
+    box-shadow: 4px 4px 0 var(--line);
+  }
+  .knob button.selected small { color: #2a0002; }
   select, input[type=text] {
-    width: 100%; background: var(--panel2); color: var(--text);
-    border: 1px solid var(--line); border-radius: 7px; padding: 9px 10px; font-size: 14px;
+    width: 100%; background: var(--black); color: var(--text);
+    border: 2px solid var(--line); border-radius: 0; padding: 8px 10px;
+    font: 14px/1.3 ui-monospace, monospace;
   }
+  select:focus, input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
   .mods { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 12px 0; }
-  .mods label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--dim); }
-  .mods input { accent-color: var(--accent); }
-  .field { margin-bottom: 12px; }
-  .field label { display: block; font-size: 12px; color: var(--dim); margin-bottom: 6px; }
-  .field label.check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); }
-  .field label.check input { accent-color: var(--accent); }
+  .mods label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text); text-transform: uppercase; }
+  .mods input, .field input[type=checkbox], .field input[type=range] { accent-color: var(--accent); }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 11px; color: var(--dim); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .08em; }
+  .field label.check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); text-transform: uppercase; letter-spacing: 0; }
   .row { display: flex; gap: 8px; }
   button.action {
-    flex: 1; background: var(--panel2); border: 1px solid var(--line); color: var(--text);
-    border-radius: 7px; padding: 9px 12px; cursor: pointer; font-size: 13px;
+    flex: 1; background: var(--black); border: 2px solid var(--line); color: var(--text);
+    border-radius: 0; padding: 9px 12px; cursor: pointer;
+    font: 700 12px/1.2 ui-monospace, monospace; text-transform: uppercase;
   }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #08130c; font-weight: 600; }
-  button.danger { color: #ff8a8a; border-color: #4a2a2a; }
-  .hint { font-size: 12px; color: var(--dim); margin-top: 10px; line-height: 1.5; }
-  .hint code { color: var(--text); }
+  button.action:hover { background: var(--line); color: var(--black); }
+  button.primary {
+    background: var(--accent); border: 3px solid var(--black); color: var(--black);
+    box-shadow: 4px 4px 0 var(--black); font-weight: 900;
+  }
+  button.primary:hover { background: var(--black); color: var(--accent); border-color: var(--black); }
+  button.danger { color: var(--accent); border-color: var(--accent); }
+  button.danger:hover { background: var(--accent); color: var(--black); }
+  .hint { font-size: 11px; color: var(--dim); margin-top: 10px; line-height: 1.6; }
+  .hint code { color: var(--text); background: var(--panel2); padding: 1px 4px; }
   @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -90,7 +141,7 @@
 <header>
   <h1>MacroPad</h1>
   <span id="status">loading…</span>
-  <button class="action primary" id="save" style="max-width:160px">Save to pad</button>
+  <button class="action primary" id="save" style="max-width:190px">Save to pad</button>
 </header>
 
 <main>
@@ -99,7 +150,7 @@
     <div class="tabs" id="tabs"></div>
     <div class="grid" id="grid"></div>
 
-    <h2 style="margin-top:20px">Encoder</h2>
+    <h2 style="margin-top:24px">Encoder</h2>
     <div class="knob" id="knob"></div>
   </section>
 
@@ -110,7 +161,11 @@
       <select id="action"></select>
     </div>
     <div class="mods" id="mods"></div>
-    <div class="row" style="margin-bottom:20px">
+    <div class="field">
+      <label for="keyLabel">Label on display</label>
+      <input type="text" id="keyLabel" maxlength="15" placeholder="automatic" autocomplete="off">
+    </div>
+    <div class="row" style="margin-bottom:22px">
       <button class="action" id="clearKey">Clear</button>
     </div>
 
@@ -147,6 +202,43 @@ const MOD_BITS = [
   [16, 'R-Ctrl'], [32, 'R-Shift'], [64, 'R-Alt'], [128, 'R-GUI'],
 ];
 
+// 14x14 1-bit icon bitmaps, same as firmware/src/display.cpp.
+const ICONS = {
+  ar_right: ['..............', '..............', '.....#........', '.....##.......', '.....####.....', '.....######...', '#############.', '#############.', '.....######...', '.....####.....', '.....##.......', '.....#........', '..............', '..............'],
+  ar_left: ['..............', '..............', '........#.....', '.......##.....', '.....####.....', '...######.....', '.#############', '.#############', '...######.....', '.....####.....', '.......##.....', '........#.....', '..............', '..............'],
+  ar_up: ['......##......', '.....####.....', '....######....', '...########...', '..##########..', '..##########..', '.############.', '......##......', '......##......', '......##......', '......##......', '......##......', '......##......', '......##......'],
+  ar_down: ['......##......', '......##......', '......##......', '......##......', '......##......', '......##......', '......##......', '.############.', '..##########..', '..##########..', '...########...', '....######....', '.....####.....', '......##......'],
+  desktop_right: ['..............', '##############', '#............#', '#.....#......#', '#.....##.....#', '#.....###....#', '#.#########..#', '#.#########..#', '#.....###....#', '#.....##.....#', '#.....#......#', '##############', '.....####.....', '...########...'],
+  desktop_left: ['..............', '##############', '#............#', '#......#.....#', '#.....##.....#', '#....###.....#', '#..#########.#', '#..#########.#', '#....###.....#', '#.....##.....#', '#......#.....#', '##############', '.....####.....', '...########...'],
+  mission: ['..............', '..............', '.#####..#####.', '.#...#..#...#.', '.#...#..#...#.', '.#####..#####.', '..............', '..............', '.############.', '.#..........#.', '.#..........#.', '.############.', '..............', '..............'],
+  expose: ['..............', '.#########....', '.#.......#....', '.#.......#....', '.#..#########.', '.#..#....#..#.', '.#..#....#..#.', '.#..#....#..#.', '.#########..#.', '....#.......#.', '....#.......#.', '....#########.', '..............', '..............'],
+  enter: ['..............', '..............', '..............', '..............', '...##########.', '...##########.', '...........##.', '...........##.', '.....#.....##.', '....##.....##.', '..####.....##.', '..###########.', '...##########.', '.....#........'],
+  vol_up: ['..............', '..............', '......#..##...', '.....##..##...', '....###..##...', '.############.', '#############.', '#######..##...', '.######..##...', '....###..##...', '.....##..##...', '......#.......', '..............', '..............'],
+  vol_dn: ['..............', '..............', '......#.......', '.....##.......', '....###.......', '.######.######', '#######.######', '#######.......', '.######.......', '....###.......', '.....##.......', '......#.......', '..............', '..............'],
+  mute: ['..............', '..............', '......#.......', '.....##.##..##', '....###..####.', '.######...##..', '#######..####.', '#######.##..##', '.######.......', '....###.......', '.....##.......', '......#.......', '..............', '..............'],
+  play: ['..............', '..............', '#........##.##', '##.......##.##', '####.....##.##', '#####....##.##', '#######..##.##', '#######..##.##', '#####....##.##', '####.....##.##', '##.......##.##', '#........##.##', '..............', '..............'],
+  prev: ['..............', '..............', '##.........#..', '##........##..', '##......####..', '##....######..', '##..########..', '##..########..', '##....######..', '##......####..', '##........##..', '##.........#..', '..............', '..............'],
+  next: ['..............', '..............', '..#.........##', '..##........##', '..####......##', '..######....##', '..########..##', '..########..##', '..######....##', '..####......##', '..##........##', '..#.........##', '..............', '..............'],
+  stop: ['..............', '..............', '..##########..', '..##########..', '..##########..', '..##########..', '..##########..', '..##########..', '..##########..', '..##########..', '..##########..', '..##########..', '..............', '..............'],
+  bright_up: ['..............', '...........##.', '....#......##.', '....#......##.', '.........#####', '.#.....#.#####', '...###.....##.', '..#####....##.', '#########..##.', '..#####....##.', '...###........', '.#.....#......', '....#.........', '....#.........'],
+  bright_dn: ['..............', '..............', '....#.........', '....#.........', '.........#####', '.#.....#.#####', '...###........', '..#####.......', '#########.....', '..#####.......', '...###........', '.#.....#......', '....#.........', '....#.........'],
+  layer_up: ['...........##.', '########..####', '########.#####', '........######', '...........##.', '...........##.', '########...##.', '########...##.', '...........##.', '...........##.', '...........##.', '########...##.', '########...##.', '..............'],
+  layer_dn: ['..............', '########...##.', '########...##.', '...........##.', '...........##.', '...........##.', '########...##.', '########...##.', '...........##.', '...........##.', '...........##.', '########..####', '########.#####', '........######'],
+  fullscreen: ['###........###', '#............#', '#............#', '..............', '..............', '..............', '..............', '..............', '..............', '..............', '#............#', '#............#', '#............#', '###........###'],
+  split3: ['##############', '#....#...#...#', '#....#...#...#', '#....#...#...#', '#....#...#...#', '#....#...#...#', '#....#...#...#', '#....#...#...#', '#....#...#...#', '#....#...#...#', '#....#...#...#', '#....#...#...#', '#....#...#...#', '##############'],
+  split4: ['##############', '#......#.....#', '#......#.....#', '#......#.....#', '#......#.....#', '#......#.....#', '#......#.....#', '##############', '#......#.....#', '#......#.....#', '#......#.....#', '#......#.....#', '#......#.....#', '##############'],
+  undo: ['..............', '..............', '..............', '....#.........', '...#..........', '..##########..', '...#.......#..', '....#......#..', '...........#..', '...........#..', '..##########..', '..............', '..............', '..............'],
+  switch: ['..............', '..............', '....#######...', '....#.....#...', '....#.....#...', '.#######..#...', '.#.....#..#...', '.#.....#.###..', '.#.....#......', '.#.....#......', '.#.....#......', '.#######......', '..............', '..............'],
+  search: ['..............', '....####......', '...#....#.....', '..#......#....', '..#......#....', '..#......#....', '...#....#.....', '....####......', '.......##.....', '........##....', '.........##...', '..........##..', '..............', '..............'],
+  close: ['..............', '.############.', '.#..........#.', '.#......#.#.#.', '.#.......#..#.', '.#......#.#.#.', '.############.', '.#..........#.', '.#..........#.', '.#..........#.', '.#..........#.', '.#..........#.', '.############.', '..............'],
+  quit: ['..............', '..............', '.####.........', '.#............', '.#.......#....', '.#.......##...', '.#.......###..', '.#.##########.', '.#.##########.', '.#.......###..', '.#.......##...', '.#.......#....', '.####.........', '..............'],
+  copy: ['..............', '....#######...', '....#.....#...', '....#.....#...', '.#######..#...', '.#.###.#..#...', '.#.....#..#...', '.#.....####...', '.#.###.#......', '.#.....#......', '.#.###.#......', '.#######......', '..............', '..............'],
+  paste: ['..............', '....####......', '...#....#.....', '.##########...', '.#........#...', '.#.######.#...', '.#........#...', '.#.######.#...', '.#........#...', '.#.######.#...', '.#........#...', '.##########...', '..............', '..............'],
+  tag: ['..............', '..............', '.##########...', '.#........##..', '.#.##......##.', '.#.##......###', '.#.........##.', '.#........##..', '.##########...', '..............', '..............', '..............', '..............', '..............'],
+  noconn: ['..............', '..............', '.##........##.', '..##......##..', '...##....##...', '....##..##....', '......##......', '......##......', '....##..##....', '...##....##...', '..##......##..', '.##........##.', '..............', '..............'],
+  via: ['..............', '....######....', '..##......##..', '.#..........#.', '.#..........#.', '.#..........#.', '.#..........#.', '.#..........#.', '.#..........#.', '.#..........#.', '.#..........#.', '..##......##..', '....######....', '..............'],
+};
+
 let cfg = null;
 let codes = [];
 let state = { layer: 0, ble: false };
@@ -156,13 +248,91 @@ const $ = (id) => document.getElementById(id);
 const isMedia = (k) => k >= 0x1000 && k < 0x2000;
 const isLayer = (k) => k >= 0x2000;
 
+const LABEL_ICONS = {
+  'Full Screen': 'fullscreen', 'Triple Split': 'split3', 'Quad Split': 'split4',
+  'Zones': 'undo', 'Label': 'tag', 'No Conn': 'noconn', 'Via': 'via',
+};
+
+function iconFor(slot) {
+  if (!slot) return null;
+  const m = slot.m || 0, k = slot.k || 0;
+  if (!k) return null;
+  if (slot.l && LABEL_ICONS[slot.l]) return LABEL_ICONS[slot.l];
+  if (k === 0x2100) return 'layer_up';
+  if (k === 0x2200) return 'layer_dn';
+  if (isMedia(k)) {
+    if (m !== 0) return null;
+    switch (k) {
+      case 0x10E9: return 'vol_up';
+      case 0x10EA: return 'vol_dn';
+      case 0x10E2: return 'mute';
+      case 0x10CD: return 'play';
+      case 0x10B6: return 'prev';
+      case 0x10B5: return 'next';
+      case 0x10B7: return 'stop';
+      case 0x106F: return 'bright_up';
+      case 0x1070: return 'bright_dn';
+      default: return null;
+    }
+  }
+  if (isLayer(k)) return null;
+  const cmd = (m === 0x08 || m === 0x80);
+  const ctrl = (m === 0x01 || m === 0x10);
+  if (cmd) {
+    switch (k) {
+      case 0x2B: return 'switch';
+      case 0x2C: return 'search';
+      case 0x1A: return 'close';
+      case 0x14: return 'quit';
+      case 0x06: return 'copy';
+      case 0x19: return 'paste';
+      default: break;
+    }
+  }
+  if (cmd || ctrl) {
+    switch (k) {
+      case 0x50: return 'desktop_left';
+      case 0x4F: return 'desktop_right';
+      case 0x52: return 'mission';
+      case 0x51: return 'expose';
+      default: return null;
+    }
+  }
+  if (m === 0x04 && k === 0x2C) return 'search';
+  if (m === 0) {
+    switch (k) {
+      case 0x50: return 'ar_left';
+      case 0x4F: return 'ar_right';
+      case 0x52: return 'ar_up';
+      case 0x51: return 'ar_down';
+      case 0x28: return 'enter';
+      default: return null;
+    }
+  }
+  return null;
+}
+
+function iconSvg(id) {
+  const bm = ICONS[id];
+  if (!bm) return '';
+  let rects = '';
+  for (let y = 0; y < bm.length; y++) {
+    for (let x = 0; x < bm[y].length; x++) {
+      if (bm[y][x] === '#') rects += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+    }
+  }
+  return `<svg viewBox="0 0 14 14" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+}
+
 function codeName(code) {
   const hit = codes.find((c) => c.k === code);
   return hit ? hit.n : '?';
 }
 
 function slotLabel(slot) {
-  if (!slot || !slot.k) return '—';
+  if (!slot) return '—';
+  if (slot.l) return slot.l;
+  if (!slot.k) return '—';
   if (isMedia(slot.k) || isLayer(slot.k)) return codeName(slot.k);
   const prefix = MOD_BITS.filter(([bit]) => slot.m & bit).map(([, n]) => n).join('+');
   return prefix ? prefix + '+' + codeName(slot.k) : codeName(slot.k);
@@ -276,11 +446,21 @@ function renderGrid() {
   layer.keys.forEach((slot, i) => {
     const b = document.createElement('button');
     b.className = 'key' + (sel.target === 'key' && sel.index === i ? ' selected' : '');
-    const name = document.createElement('span');
-    name.textContent = slotLabel(slot);
+    b.title = slotLabel(slot);
+    const icon = iconFor(slot);
+    if (icon) {
+      const ico = document.createElement('span');
+      ico.className = 'ico';
+      ico.innerHTML = iconSvg(icon);
+      b.appendChild(ico);
+    } else {
+      const name = document.createElement('span');
+      name.textContent = slotLabel(slot);
+      b.appendChild(name);
+    }
     const pos = document.createElement('small');
     pos.textContent = 'R' + (Math.floor(i / 4) + 1) + 'C' + ((i % 4) + 1);
-    b.append(name, pos);
+    b.appendChild(pos);
     b.onclick = () => {
       sel.target = 'key';
       sel.index = i;
@@ -342,6 +522,16 @@ function renderEditor() {
     label.append(cb, document.createTextNode(name));
     mods.appendChild(label);
   }
+
+  const lbl = $('keyLabel');
+  lbl.value = slot.l || '';
+  lbl.oninput = () => {
+    const cur = targetSlot();
+    if (!cur) return;
+    const text = lbl.value.replace(/[\u0000-\u001f]/g, '').slice(0, 15);
+    if (text) cur.l = text; else delete cur.l;
+    renderGrid();
+  };
 }
 
 function fillActions(select, currentCode) {

@@ -34,6 +34,8 @@ State at last edit: schematic ERC-clean, PCB fully routed (0 unconnected), 33 fo
 | `case.stl`, `case.3mf`, `case.step` | its exported meshes (STL / 3MF for printing, STEP for CAD) |
 | `holder.sc` | SolidCraft clamp-on holder: printed M16 screw clamp, slim flush arm, and a cradle that holds the case at 45° (keys up, facing you) — notes in `holder.md` |
 | `holder.stl`, `holder.3mf` | its exported meshes (holder + screw); previews in `holder-iso.png`, `holder-side.png` |
+| `keycap.sc` | SolidCraft blank Choc v1 keycaps: one 15.6 × 15.6 mm cap with the two-prong stem, patterned 4 × 3 at the 17.5 mm key pitch — notes in `keycap.md` |
+| `keycap.stl`, `keycap.3mf`, `keycap.step` | its exports: print files laid top-down for printing (12 caps), STEP as modelled |
 | `case-ref/` | early case previews (`case-iso.png`, `case-top.png`) |
 | `../libs/` | the three custom libraries used (below) |
 

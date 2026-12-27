@@ -8,14 +8,15 @@ class Encoder {
   void begin();
 
   // Detents turned since the last call: positive = clockwise.
-  // The board's EC11 gives one count per detent with A-falling-edge decoding.
+  // The board's EC11 has 36 detents per revolution; every quadrature edge is
+  // one detent, so full-step Gray-code decoding yields one count per detent.
   int8_t poll();
 
   // True exactly once per debounced press of the shaft.
   bool pushClicked();
 
  private:
-  bool lastA_ = true;
+  uint8_t lastState_ = 3;
   bool pushRaw_ = false;
   bool pushStable_ = false;
   uint32_t pushChange_ = 0;

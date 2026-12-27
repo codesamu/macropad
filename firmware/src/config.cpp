@@ -29,11 +29,18 @@ uint16_t sanitizeCode(uint16_t code) {
   return KEY_NONE;
 }
 
+void copyName(char *dst, size_t dstLen, const char *src) {
+  if (src == nullptr) src = "";
+  strncpy(dst, src, dstLen - 1);
+  dst[dstLen - 1] = '\0';
+}
+
 KeySlot parseSlot(JsonVariantConst v) {
   KeySlot s;
   if (v.is<JsonObjectConst>()) {
     s.mod = (uint8_t)(v["m"] | 0);
     s.code = sanitizeCode((uint16_t)(v["k"] | 0));
+    copyName(s.label, sizeof(s.label), v["l"] | "");
   }
   return s;
 }
@@ -42,12 +49,14 @@ void writeSlot(JsonObject parent, const char *key, const KeySlot &s) {
   JsonObject o = parent[key].to<JsonObject>();
   o["m"] = s.mod;
   o["k"] = s.code;
+  if (s.label[0] != '\0') o["l"] = s.label;
 }
 
-void copyName(char *dst, size_t dstLen, const char *src) {
-  if (src == nullptr) src = "";
-  strncpy(dst, src, dstLen - 1);
-  dst[dstLen - 1] = '\0';
+// A key with a display label ("Wire") in place of the key name ("W").
+KeySlot slotLabeled(uint8_t mod, uint16_t code, const char *label) {
+  KeySlot s = slot(mod, code);
+  copyName(s.label, sizeof(s.label), label);
+  return s;
 }
 
 void setLayer(Layer &l, const char *name, const KeySlot *keys) {
@@ -66,31 +75,12 @@ void config::loadDefaults() {
   copyName(cfg.deviceName, sizeof(cfg.deviceName), "MacroPad");
   copyName(cfg.apSsid, sizeof(cfg.apSsid), "MacroPad-Setup");
   copyName(cfg.apPass, sizeof(cfg.apPass), "macropad");
-  cfg.brightness = 255;
-  cfg.btEnabled = false;
+  cfg.brightness = 150;  // dimmer: the backlight runs cooler
+  cfg.btEnabled = true;
   cfg.layerCount = 3;
 
-  // ---------------------------------------------------------- KiCad - PCB ---
-  // Row 1..3 top to bottom, column 1..4 left to right. Last two keys of the
-  // bottom row are the layer shifter, so you can always get back.
-  const KeySlot kicadPcb[KEY_COUNT] = {
-      slot(0, KEY_V), slot(0, KEY_X), slot(0, KEY_F), slot(0, KEY_L),
-      slot(0, KEY_E), slot(0, KEY_M), slot(0, KEY_R), slot(0, KEY_B),
-      slot(MOD_LCTRL, KEY_Z), slot(MOD_LCTRL, KEY_S),
-      slot(0, ACT_LAYER_DN), slot(0, ACT_LAYER_UP),
-  };
-  setLayer(cfg.layers[0], "KiCad PCB", kicadPcb);
-
-  // --------------------------------------------------- KiCad - schematic ----
-  const KeySlot kicadSch[KEY_COUNT] = {
-      slot(0, KEY_W), slot(0, KEY_L), slot(MOD_LCTRL, KEY_L),
-      slot(0, KEY_H), slot(0, KEY_J), slot(0, KEY_Q), slot(0, KEY_P),
-      slot(0, KEY_A), slot(MOD_LCTRL, KEY_Z), slot(MOD_LCTRL, KEY_S),
-      slot(0, ACT_LAYER_DN), slot(0, ACT_LAYER_UP),
-  };
-  setLayer(cfg.layers[1], "KiCad Sch", kicadSch);
-
   // --------------------------------------------------------------- media ---
+  // Layer 1.
   const KeySlot media[KEY_COUNT] = {
       slot(0, MEDIA_VOL_DN), slot(0, MEDIA_VOL_UP), slot(0, MEDIA_MUTE),
       slot(0, MEDIA_PLAY), slot(0, MEDIA_PREV), slot(0, MEDIA_NEXT),
@@ -98,7 +88,42 @@ void config::loadDefaults() {
       slot(0, CONSUMER(0x0070)), slot(0, KEY_ESC),
       slot(0, ACT_LAYER_DN), slot(0, ACT_LAYER_UP),
   };
-  setLayer(cfg.layers[2], "Media", media);
+  setLayer(cfg.layers[1], "Media", media);
+
+  // ------------------------------------------------------------- desktop ---
+  // Layer 0, the default at boot. Row 1 holds the Zones window shortcuts.
+  // A Magic Mouse handles desktop switching, Mission Control and App Exposé
+  // by swipe, so the Cmd + arrow keys are not here.
+  const KeySlot desktop[KEY_COUNT] = {
+      slotLabeled(MOD_LCTRL | MOD_LALT, KEY_F, "Full Screen"),
+      slotLabeled(MOD_LCTRL | MOD_LALT, KEY_5, "Triple Split"),
+      slotLabeled(MOD_LCTRL | MOD_LALT, KEY_4, "Quad Split"),
+      slotLabeled(MOD_LCTRL | MOD_LALT, KEY_Z, "Zones"),
+      slot(MOD_LGUI, KEY_TAB), slot(MOD_LALT, KEY_SPACE),
+      slot(MOD_LGUI, KEY_W), slotLabeled(MOD_LCTRL, KEY_SPACE, "Lang"),
+      slot(MOD_LGUI, KEY_C), slot(MOD_LGUI, KEY_V),
+      slot(0, ACT_LAYER_DN), slot(0, ACT_LAYER_UP),
+  };
+  setLayer(cfg.layers[0], "Desktop", desktop);
+
+  // ---------------------------------------------------------------- kicad ---
+  // Layer 2. PCB and schematic tools on one layer, labelled with what they
+  // do. Last two keys of the bottom row are the layer shifter, so you can
+  // always get back.
+  const KeySlot kicad[KEY_COUNT] = {
+      slotLabeled(0, KEY_W, "Wire"),
+      slotLabeled(0, KEY_L, "Label"),
+      slotLabeled(MOD_LCTRL, KEY_L, "Global Label"),
+      slotLabeled(0, KEY_H, "Hier Label"),
+      slotLabeled(0, KEY_J, "Net Join"),
+      slotLabeled(0, KEY_Q, "No Conn"),
+      slotLabeled(0, KEY_V, "Via"),
+      slotLabeled(0, KEY_X, "Route"),
+      slotLabeled(0, KEY_F, "Flip"),
+      slotLabeled(0, KEY_B, "Fill Zones"),
+      slot(0, ACT_LAYER_DN), slot(0, ACT_LAYER_UP),
+  };
+  setLayer(cfg.layers[2], "KiCad", kicad);
 }
 
 void config::begin() {
@@ -143,6 +168,7 @@ String config::asJson() {
       JsonObject ks = keys.add<JsonObject>();
       ks["m"] = l.keys[k].mod;
       ks["k"] = l.keys[k].code;
+      if (l.keys[k].label[0] != '\0') ks["l"] = l.keys[k].label;
     }
 
     JsonObject knob = o["knob"].to<JsonObject>();
@@ -165,9 +191,9 @@ bool config::applyJson(const uint8_t *data, size_t len) {
   copyName(next.deviceName, sizeof(next.deviceName), doc["name"] | "MacroPad");
   copyName(next.apSsid, sizeof(next.apSsid), doc["apSsid"] | "MacroPad-Setup");
   copyName(next.apPass, sizeof(next.apPass), cfg.apPass);  // not editable via JSON yet
-  int bright = doc["brightness"] | 255;
+  int bright = doc["brightness"] | 150;
   next.brightness = (uint8_t)constrain(bright, 10, 255);
-  next.btEnabled = doc["bt"] | false;
+  next.btEnabled = doc["bt"] | true;
 
   JsonArray layers = doc["layers"];
   uint8_t count = 0;

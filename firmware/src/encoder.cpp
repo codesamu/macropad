@@ -12,20 +12,30 @@ void Encoder::begin() {
   pinMode(ENC_A, INPUT_PULLUP);
   pinMode(ENC_B, INPUT_PULLUP);
   pinMode(ENC_SW, INPUT_PULLUP);
-  lastA_ = digitalRead(ENC_A);
+  const uint8_t a = digitalRead(ENC_A);
+  const uint8_t b = digitalRead(ENC_B);
+  lastState_ = (uint8_t)((a << 1) | b);
   pushRaw_ = pushStable_ = !digitalRead(ENC_SW);
 }
 
 int8_t Encoder::poll() {
-  const bool a = digitalRead(ENC_A);
-  const bool b = digitalRead(ENC_B);
+  const uint8_t a = digitalRead(ENC_A);
+  const uint8_t b = digitalRead(ENC_B);
+  const uint8_t state = (uint8_t)((a << 1) | b);
 
-  // Count on the A falling edge, direction from B. One quadrature period per
-  // two detents, so this yields one count per detent on the EC11E18244AU.
-  if (a != lastA_ && !a) {
-    acc_ += b ? 1 : -1;
+  if (state != lastState_) {
+    // Gray-code full-step table for the EC11E18244AU (18 pulses /
+    // 36 detents): each detent is one edge, so every valid edge is one
+    // count. Invalid transitions (both lines changed at once) are ignored.
+    static const int8_t STEP[16] = {
+        0, -1, +1, 0,
+        +1, 0, 0, -1,
+        -1, 0, 0, +1,
+        0, +1, -1, 0,
+    };
+    acc_ += STEP[(lastState_ << 2) | state];
+    lastState_ = state;
   }
-  lastA_ = a;
 
   const int8_t out = acc_;
   acc_ = 0;

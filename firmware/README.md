@@ -10,21 +10,33 @@ module on a breadboard too.
 ## What it does
 
 - Scans the 3 row × 4 column matrix with per-key debounce (6 ms) and full NKRO.
-- Each layer maps the 12 keys to a shortcut, and has its own name and colour.
+- Each layer maps the 12 keys to a shortcut, and has its own name.
   Two keys are normally `Layer +` / `Layer -`; the mode name shows in the
   display header.
-- Encoder turns send Consumer volume up/down and move the on-screen volume bar;
+- Encoder turns send Consumer volume up/down (the volume is not drawn on the
+  screen, because the local estimate can drift from the host);
   the encoder click is a configurable action (mute by default).
-- The 1.47" panel shows the current mode, the key labels of that mode (so the
-  pad is self-documenting), key-press highlights and the volume.
+- The 1.47" panel shows the current mode, the key labels (or icons) of that
+  mode and key-press highlights. The volume is not drawn on the screen.
 - The GUI at `http://192.168.4.1` edits every key, the knob actions, layer
   names, the Bluetooth name and the brightness. Config lives in
   `/config.json` on LittleFS.
 
-Three layers ship as defaults: **KiCad PCB**, **KiCad Sch** and **Media**,
-built from KiCad's real default hotkeys (V via, X route, F flip, L label,
-W wire, Ctrl+L global label, H hierarchical label, J junction, Q no-connect,
-B fill zones, …).
+Three layers ship as defaults: **Desktop** (the default at boot), **Media**
+and **KiCad**. The KiCad layer combines the PCB and schematic tools and uses
+KiCad's real default hotkeys: Wire (W), Label (L), Global Label (Ctrl+L),
+Hier Label (H), Net Join (J), No Conn (Q), Via (V), Route (X), Flip (F) and
+Fill Zones (B). A key can carry its own label, so the display shows what the
+key does ("Wire") instead of the key name ("W"); a key with a known icon draws
+the icon instead. Desktop has the Zones window shortcuts on its top row
+(Ctrl+Option+F full screen, Ctrl+Option+5 triple split, Ctrl+Option+4 quad
+split, Ctrl+Option+Z undo) and a few shortcuts below: Cmd+Tab, Option+Space,
+Cmd+W, a **Lang** key (Ctrl+Space, switch the macOS keyboard language), Cmd+C
+and Cmd+V; the Cmd + arrow keys are left out
+because a Magic Mouse handles desktop switching, Mission Control and App
+Exposé by swipe. Only clear pictograms are drawn as icons on the KiCad layer
+(Label, No Conn, Via); the other KiCad keys show their text label. The display starts at brightness 150 (of
+255) and the backlight is PWM so the panel runs cooler.
 
 ## Build and flash
 
@@ -66,8 +78,14 @@ firmware/
 │   ├── hid_keys.*        the action-code model and name table
 │   ├── config.*          defaults, JSON persistence, validation
 │   ├── display.*         ST7789 UI
+│   ├── script_font.h     Akira Expanded heading atlas (21 px, 4-bit alpha, ASCII 0x20-0x7E)
+│   ├── label_font.h      Switzer key-label atlas (10 px, weight 600, 4-bit alpha)
+│   ├── lily.h            red spider lily watermark bitmap (120 x 156, 2-bit alpha)
 │   └── webui.*           AP, HTTP server, REST API
-└── data/index.html       the config GUI
+└── data/
+    ├── index.html        the config GUI
+    ├── akira-expanded.woff2  heading font (Akira Expanded, self-hosted)
+    └── switzer-latin.woff2   key-label font (Switzer, self-hosted)
 ```
 
 ## How a key press becomes a keystroke
@@ -138,33 +156,61 @@ The module is mounted with its USB-C connector up, so the panel is used in
 portrait, **172 x 320**, and the key grid keeps the pad's real shape: **4
 columns across, 3 rows down**.
 
+The look is **brutalist**: black ground, white type and 2 px frames, grey for
+secondary labels, and one red accent (`#FA0511`) on pressed keys, the header
+rule, the status marker, toasts and the volume fill. No per-layer colours.
+The layer name in the header is drawn in **Akira Expanded** (Super Bold demo),
+a wide bold display face: the MCU has no TTF engine, so `src/script_font.h`
+holds the font pre-rendered at 21 px as 4-bit alpha bitmaps for ASCII
+0x20-0x7E, anchored to baseline y 23. Alpha is thresholded to a hard edge
+(`hardAlpha()`) so the text is crisp 1-bit with no grey blur. Long names clip
+at the right edge; status text starts at y 33.
+
+Text key labels are drawn in **Switzer** (SIL OFL, weight 600) at 10 px from
+`src/label_font.h` (4-bit alpha, also thresholded to a hard edge), replacing
+the blocky built-in font. Labels wrap by measured pixel width, preferring a
+break at `+` or a space (`Ctrl+Shift+Z` → `Ctrl` / `Shift+Z`). The status band
+still use the built-in font.
+
+A **red spider lily** (`src/lily.h`, 120 x 156, 2-bit alpha) is drawn as a
+dark red watermark behind the 4 x 3 key grid, clipped into each cell's inner
+area so it stays continuous across cells. Pressed (red) cells skip it.
+
 ```
 y   0  +-----------------------------+
-      |  layer name (size 2)        |   header, 54 px, layer accent colour
-      |  BT off                     |
+      | KICAD PCB  (Akira Expanded) |   header, 54 px, black; red rule at y 52
+      | [red] BT HID CONNECTED      |   status band y 33-51
  y  60 +---+---+---+---+-------------+
-      | V | X | F | L |                 grid, 4 x 3, cells 43 x 69 px
+      | V | X | F | L |                 grid, 4 x 3, cells 43 x 69 px, 2 px white frame
       +---+---+---+---+
       | E | M | R | B |
       +---+---+---+---+
-      |Ctrl+|Ctrl+|Layer|Layer|
-      |  +Z |  +S |  -  |  +  |
+      |Ctrl+|Ctrl+|layer|layer|
+      |  +Z |  +S |icon |icon |
  y 268 +-----------------------------+
-      | VOL 50%                     |   footer, volume + accent bar
-      | [##########          ]      |
+      |                             |   footer, empty (volume is not shown)
  y 320 +-----------------------------+
 ```
 
-A cell is only 43 px wide, i.e. 7 characters at the built-in font, so any
-longer label wraps onto a second line, breaking at `+` or a space where it can
-(`Ctrl+Shift+Z` → `Ctrl` / `Shift+Z`). Orientation lives in one place:
-`LCD_ROTATION` in `include/board_pins.h` (0 = as mounted, 2 = upside down).
-Cell order is plain row-major in `cellOrigin()` (`src/display.cpp`): key row and
-column map straight to screen row and column.
+A cell is 43 px wide, so with the 2 px frames the inner width is 39 px (37 px
+of label width kept clear of the frame). Any longer label wraps onto a second
+line, breaking at `+` or a space where both lines fit; if none fits, it is
+hard-split by width.
+
+Some shortcuts draw a 14×14 icon (at 2×) instead of a label, in `iconFor()` in
+`src/display.cpp`: media and volume keys, brightness, `Layer +` / `Layer -`,
+plain arrows, Enter, and Cmd/Ctrl + arrows for desktop switching, Mission
+Control and App Exposé. The config page mirrors the same icons on its key grid.
+A pressed key fills red with black text or icon.
+
+Orientation lives in one place: `LCD_ROTATION` in `include/board_pins.h`
+(0 = as mounted, 2 = upside down). Cell order is plain row-major in
+`cellOrigin()` (`src/display.cpp`): key row and column map straight to screen
+row and column.
 
 ## Bluetooth (optional)
 
-BLE HID is **off by default**. Turn it on in the web GUI (Device → Bluetooth HID
+BLE HID is **on by default**. Turn it off in the web GUI (Device → Bluetooth HID
 keyboard), save, and reboot the pad. With it off, the header reads `BT off` and
 the radio is never initialised.
 
@@ -238,7 +284,7 @@ with ~234 KB free heap stable over time. (Bench-checked earlier in landscape,
 rotation 3; the PCB orientation is the portrait one.)
 
 **Display self-test.** To walk every draw path once (per-key highlight sweep,
-volume bar, toast, repaint of each layer) build with:
+volume state, toast, repaint of each layer) build with:
 
 ```sh
 PLATFORMIO_BUILD_FLAGS="-DARDUINO_USB_CDC_ON_BOOT=1 -DARDUINO_USB_MODE=1 -DCORE_DEBUG_LEVEL=0 -DMACROPAD_DISPLAY_SELFTEST=1" \
@@ -262,7 +308,7 @@ Off by default.
 **Still unverified** (needs the PCB): the remaining twelve matrix positions —
 only row 3 was exercised, through the two layer keys, so rows 1–2 and columns 1–2
 have not been scanned yet — plus the encoder's direction and clicks, and how the
-real switches bounce. Expected on-screen result at boot: a green `KiCad PCB`
+real switches bounce. Expected on-screen result at boot: a green `Desktop`
 header with `BT off` under it (`BT advertising` once BLE is enabled), twelve
-labelled keys in a 4-wide by 3-tall grid, and a `VOL 50%` bar along the bottom
+labelled keys in a 4-wide by 3-tall grid, and an empty footer along the bottom
 edge.

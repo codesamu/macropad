@@ -161,6 +161,7 @@ void scanKeys() {
 void pollEncoder() {
   const int8_t steps = encoder.poll();
   if (steps != 0) {
+    Serial.printf("[enc] steps=%d\n", (int)steps);
     const Layer &layer = activeLayer();
     const KeySlot &s = (steps > 0) ? layer.cw : layer.ccw;
     int8_t count = (steps > 0) ? steps : (int8_t)-steps;
@@ -188,7 +189,7 @@ void setup() {
   applyLayer(0);
   disp::setVolume(volume);
 
-  // Bluetooth is optional: off by default, enabled from the web GUI.
+  // Bluetooth is on by default; it can be turned off from the web GUI.
   bool bleOk = false;
   if (cfg.btEnabled) {
     bleOk = hid::begin(cfg.deviceName);
